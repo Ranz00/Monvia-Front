@@ -1,6 +1,6 @@
 import ThemeButton from './ThemeButton'
 
-// el menú del documento; las que no existen todavía muestran un aviso
+// el menú del documento; las que no existen todavía muestran un aviso 
 const secciones = ['Inicio', 'Cambiar', 'Movimientos', 'Cotizaciones']
 
 type Props = {
