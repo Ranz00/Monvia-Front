@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+/* paleta de la referencia: azul noche + cian, oscuro por defecto */
+@theme {
+  --color-fondo: #070b1e;
+  --color-tarjeta: #101735;
+  --color-borde: #1e2a52;
+  --color-texto: #eaf2ff;
+  --color-suave: #8fa2c8;
+  --color-acento: #22d3ee;
+  --color-positivo: #4ade80;
+}
+
+/* el botón de tema pone data-theme="light" en <html> */
+[data-theme='light'] {
+  --color-fondo: #f2f6ff;
+  --color-tarjeta: #ffffff;
+  --color-borde: #dbe4f5;
+  --color-texto: #0a1230;
+  --color-suave: #4b5b80;
+  --color-acento: #0891b2;
+  --color-positivo: #0b6b45;
+}
