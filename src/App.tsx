@@ -1,3 +1,26 @@
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { AuthProvider } from './auth/AuthContext';
+import ProtectedRoute from './auth/ProtectedRoute';
+import LoginPage from './pages/LoginPage';
+import DashboardPage from './pages/Dashboard.tsx';
+
+export default function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/" element={<DashboardPage />} />
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
+
+
+/*
 import { useState } from 'react'
 import Navbar from './components/Navbar'
 import Dashboard from './pages/Dashboard'
@@ -33,3 +56,5 @@ export default function App() {
     </div>
   )
 }
+
+*/

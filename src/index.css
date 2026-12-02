@@ -21,3 +21,111 @@
   --color-acento: #0891b2;
   --color-positivo: #0b6b45;
 }
+
+
+:root {
+  --navy: #04044a;
+  --royal: #000875;
+  --sky: #0064ff;
+  --neon: #00e5ff;
+  --white: #ffffff;
+  --muted: #9fb4e8;
+  --panel: rgba(20, 40, 130, 0.45);
+  --border: rgba(120, 160, 255, 0.25);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: var(--white);
+  background:
+    radial-gradient(circle at 10% 0%, rgba(0, 100, 255, 0.45), transparent 45%),
+    radial-gradient(circle at 100% 100%, rgba(0, 229, 255, 0.3), transparent 40%),
+    var(--navy);
+  background-attachment: fixed;
+}
+
+h1 { margin: 0; font-size: 24px; }
+.muted { color: var(--muted); font-size: 14px; margin: 0; }
+.error { color: #ff7b7b; font-size: 14px; margin: 0; }
+.brand { font-weight: 700; letter-spacing: 0.5px; }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  backdrop-filter: blur(10px);
+}
+
+input {
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: rgba(4, 4, 74, 0.6);
+  color: var(--white);
+  font-size: 15px;
+}
+input:focus { outline: 2px solid var(--neon); border-color: transparent; }
+
+button {
+  padding: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(90deg, var(--sky), var(--neon));
+  color: var(--navy);
+  font-weight: 700;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.6; cursor: default; }
+button.ghost {
+  background: transparent;
+  color: var(--white);
+  border: 1px solid var(--border);
+  padding: 8px 14px;
+}
+
+/* Login */
+.login { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+.login-form { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 360px; padding: 28px; }
+.login-form label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.login-form .brand { color: var(--neon); font-size: 18px; }
+
+/* Dashboard */
+.dashboard { max-width: 900px; margin: 0 auto; padding: 20px 16px 48px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.topbar .brand { color: var(--neon); font-size: 20px; }
+.greeting { margin: 0 0 16px; color: var(--muted); }
+
+/* Tarjeta total */
+.total-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 190px;
+  padding: 22px;
+  margin-bottom: 16px;
+  border-radius: 20px;
+  color: var(--navy);
+  background: linear-gradient(135deg, #8cf56b 0%, #4ee8d0 55%, #3cc3f0 100%);
+  box-shadow: 0 12px 40px rgba(0, 229, 255, 0.2);
+}
+.total-card .brand { font-size: 16px; }
+.chip { width: 38px; height: 28px; border-radius: 6px; background: rgba(4, 4, 74, 0.22); margin: 10px 0 auto; }
+.total-amount { font-size: 34px; }
+.total-note { font-size: 13px; opacity: 0.75; }
+
+/* Tarjetas por moneda */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 14px; }
+.card { display: flex; flex-direction: column; gap: 6px; padding: 16px; }
+.card-currency { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.card-amount { font-size: 22px; }
+.card-usd { font-size: 12px; color: var(--muted); }
+.dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+.dot-USD { background: #4ee8d0; }
+.dot-EUR { background: #7ab8ff; }
+.dot-GBP { background: #c9a2ff; }
+.dot-BTC { background: #8cf56b; }
