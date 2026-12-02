@@ -3,10 +3,9 @@ import { registrarUsuario } from "../../services/registroService";
 import type { RegistroFormData } from "../../types/registro";
 
 const INITIAL_FORM: RegistroFormData = {
-  nombre: "",
+  name: "",
   email: "",
   password: "",
-  monedaPrincipal: "USD",
 };
 
 export function RegistroForm() {
@@ -27,11 +26,14 @@ export function RegistroForm() {
 
     try {
       const res = await registrarUsuario({
-        ...formData,
-        nombre: formData.nombre.trim(),
+        name: formData.name.trim(),
         email: formData.email.trim(),
+        password: formData.password,
       });
-      setSuccessMsg(res.message || "¡Cuenta creada con éxito en MonVia!");
+
+      const baseMsg = res.message || "¡Cuenta creada con éxito en MonVia!";
+      const walletInfo = res.data?.walletId ? ` (Billetera #${res.data.walletId})` : "";
+      setSuccessMsg(`${baseMsg}${walletInfo}`);
       setFormData(INITIAL_FORM);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : "No se pudo completar el registro.");
@@ -56,15 +58,16 @@ export function RegistroForm() {
 
       <form onSubmit={handleSubmit} className="space-y-4 text-left">
         <div>
-          <label htmlFor="nombre" className="mb-1.5 block text-sm font-medium text-slate-200">
+          <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-slate-200">
             Nombre completo
           </label>
           <input
-            id="nombre"
+            id="name"
+            name="name"
             type="text"
             required
-            value={formData.nombre}
-            onChange={(e) => handleChange("nombre", e.target.value)}
+            value={formData.name}
+            onChange={(e) => handleChange("name", e.target.value)}
             placeholder="Ej. Mariela Rodriguez"
             className="w-full rounded-xl border border-sky-400/20 bg-[#070d1f] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 transition outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
           />
@@ -76,6 +79,7 @@ export function RegistroForm() {
           </label>
           <input
             id="email"
+            name="email"
             type="email"
             required
             value={formData.email}
@@ -91,6 +95,7 @@ export function RegistroForm() {
           </label>
           <input
             id="password"
+            name="password"
             type="password"
             required
             minLength={6}
@@ -99,23 +104,6 @@ export function RegistroForm() {
             placeholder="Mínimo 6 caracteres"
             className="w-full rounded-xl border border-sky-400/20 bg-[#070d1f] px-3.5 py-2.5 text-sm text-slate-100 placeholder-slate-500 transition outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
           />
-        </div>
-
-        <div>
-          <label htmlFor="moneda" className="mb-1.5 block text-sm font-medium text-slate-200">
-            Moneda principal
-          </label>
-          <select
-            id="moneda"
-            value={formData.monedaPrincipal}
-            onChange={(e) => handleChange("monedaPrincipal", e.target.value)}
-            className="w-full rounded-xl border border-sky-400/20 bg-[#070d1f] px-3.5 py-2.5 text-sm text-slate-100 transition outline-none focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20"
-          >
-            <option value="USD">USD — Dólar estadounidense</option>
-            <option value="EUR">EUR — Euro</option>
-            <option value="ARS">ARS — Peso argentino</option>
-            <option value="BRL">BRL — Real brasileño</option>
-          </select>
         </div>
 
         {errorMsg && (

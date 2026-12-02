@@ -1,22 +1,22 @@
 export interface RegistroFormData {
-  nombre: string;
+  name: string;
   email: string;
   password: string;
-  monedaPrincipal?: string;
+}
+
+export interface RegistroCreatedData {
+  userId: number;
+  name: string;
+  email: string;
+  walletId: number;
 }
 
 export interface RegistroResponse {
   message?: string;
-  user?: {
-    id?: string | number;
-    nombre?: string;
-    email: string;
-    monedaPrincipal?: string;
-  };
-  token?: string;
+  data?: RegistroCreatedData;
 }
 
 export interface ApiErrorResponse {
-  message?: string;
   error?: string;
+  message?: string;
 }
