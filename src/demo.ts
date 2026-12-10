@@ -1,0 +1,123 @@
+// MODO DEMO: simula el backend en el navegador para probar las pantallas sin API.
+// Se activa con "npm run dev:demo" (lee .env.demo). Con "npm run dev" se usa la API real.
+// Los datos se guardan en localStorage ("demo-wallet"). Las tasas son reales (Frankfurter).
+import type { Balance, Transaction } from './api'
+import { ratesUsdDirecto } from './frankfurter'
+
+export const DEMO = import.meta.env.VITE_DEMO === 'true'
+
+const monedas = [
+  { code: 'USD', name: 'Dólar estadounidense', type: 'fiat', decimals: 2 },
+  { code: 'EUR', name: 'Euro', type: 'fiat', decimals: 2 },
+  { code: 'GBP', name: 'Libra esterlina', type: 'fiat', decimals: 2 },
+  { code: 'BTC', name: 'Bitcoin', type: 'crypto', decimals: 8 },
+]
+
+// por si Frankfurter no responde: 1 USD = X
+const tasasRespaldo: Record<string, number> = { EUR: 0.92, GBP: 0.77, BTC: 0.0000189 }
+
+type Estado = { saldos: Record<string, number>; movimientos: Transaction[] }
+
+function leer(): Estado {
+  const guardado = localStorage.getItem('demo-wallet')
+  if (guardado) return JSON.parse(guardado)
+  return { saldos: { USD: 0, EUR: 0, GBP: 0, BTC: 0 }, movimientos: [] }
+}
+
+function guardar(estado: Estado) {
+  localStorage.setItem('demo-wallet', JSON.stringify(estado))
+}
+
+const decimalesDe = (code: string) => monedas.find((m) => m.code === code)?.decimals ?? 2
+
+async function tasasUsd(): Promise<{ date: string; rates: Record<string, number> }> {
+  try {
+    const { date, rates } = await ratesUsdDirecto()
+    return { date: date ?? 'sin fecha', rates }
+  } catch {
+    return { date: 'sin conexión', rates: tasasRespaldo }
+  }
+}
+
+// tasa de "from" a "to" pasando por USD
+async function tasaPar(from: string, to: string) {
+  const { date, rates } = await tasasUsd()
+  const usd = { USD: 1, ...rates } as Record<string, number>
+  return { date, base: from, quote: to, rate: usd[to] / usd[from] }
+}
+
+function nuevoMovimiento(type: Transaction['type'], entries: Transaction['entries']): Transaction {
+  return {
+    id: String(Date.now()),
+    type,
+    status: 'completed',
+    created_at: new Date().toISOString(),
+    entries,
+  }
+}
+
+// responde lo mismo que respondería el backend para cada ruta
+export async function demoRequest(path: string, method: string, body?: unknown): Promise<unknown> {
+  const datos = (body ?? {}) as Record<string, string>
+  const estado = leer()
+  const usuario = { id: '1', name: datos.name || 'Usuario demo', email: 'demo@monvia.test' }
+
+  if (path === '/auth/login' || path === '/auth/register') {
+    return { token: 'demo', user: usuario }
+  }
+
+  if (path === '/me') {
+    const balances: Balance[] = monedas.map((m) => ({
+      currency: m.code,
+      name: m.name,
+      decimals: m.decimals,
+      amount: (estado.saldos[m.code] ?? 0).toFixed(m.decimals),
+    }))
+    return { user: usuario, balances }
+  }
+
+  if (path === '/transactions') return estado.movimientos
+  if (path === '/currencies') return monedas
+
+  if (path.startsWith('/rates?')) {
+    const { date, rates } = await tasasUsd()
+    return { base: 'USD', date, rates }
+  }
+
+  if (path.startsWith('/rates/')) {
+    const [, , from, to] = path.split('/')
+    return tasaPar(from, to)
+  }
+
+  if (path === '/deposit' && method === 'POST') {
+    const monto = Number(datos.amount)
+    estado.saldos[datos.currency] = (estado.saldos[datos.currency] ?? 0) + monto
+    estado.movimientos.unshift(
+      nuevoMovimiento('deposit', [{ currency: datos.currency, amount: datos.amount, rate: null }]),
+    )
+    guardar(estado)
+    return { currency: datos.currency, amount: datos.amount }
+  }
+
+  if (path === '/swap' && method === 'POST') {
+    const { from, to, amount } = datos
+    const monto = Number(amount)
+    if (monto > (estado.saldos[from] ?? 0)) throw new Error('Saldo insuficiente')
+
+    const { rate } = await tasaPar(from, to)
+    const converted = (monto * rate).toFixed(decimalesDe(to))
+
+    estado.saldos[from] -= monto
+    estado.saldos[to] = (estado.saldos[to] ?? 0) + Number(converted)
+    estado.movimientos.unshift(
+      nuevoMovimiento('swap', [
+        { currency: from, amount: `-${amount}`, rate: String(rate) },
+        { currency: to, amount: converted, rate: String(rate) },
+      ]),
+    )
+    guardar(estado)
+    return { from, to, amount, converted, rate }
+  }
+
+  throw new Error(`Ruta no simulada en modo demo: ${method} ${path}`)
+}

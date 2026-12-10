@@ -9,6 +9,19 @@
   --color-suave: #8fa2c8;
   --color-acento: #22d3ee;
   --color-positivo: #4ade80;
+  --color-negativo: #f87171;
+
+  /* cinta de cotizaciones: recorre la mitad (una copia de la lista) y vuelve a empezar */
+  --animate-ticker: ticker 45s linear infinite;
+
+  @keyframes ticker {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
 }
 
 /* el botón de tema pone data-theme="light" en <html> */
@@ -20,4 +33,12 @@
   --color-suave: #4b5b80;
   --color-acento: #0891b2;
   --color-positivo: #0b6b45;
+  --color-negativo: #b91c1c;
+}
+
+/* Tailwind 4 ya no pone la manito en los botones */
+@layer base {
+  button:not(:disabled) {
+    cursor: pointer;
+  }
 }
