@@ -1,35 +1,49 @@
-import { useState } from 'react'
+import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { getToken } from './api'
+import { DEMO } from './demo'
 import Navbar from './components/Navbar'
+import Ticker from './components/Ticker'
+import Home from './pages/Home'
+import Auth from './pages/Auth'
 import Dashboard from './pages/Dashboard'
+import Deposit from './pages/Deposit'
+import Exchange from './pages/Exchange'
 
-export default function App() {
-  const [activa, setActiva] = useState('Inicio')
-
-  // puente: P4 reemplaza esto por el logout de useAuth y la pantalla de login
-  function salir() {
-    localStorage.removeItem('token')
-    setActiva('Salió')
-  }
-
-  if (activa === 'Salió') {
-    return (
-      <div className="grid min-h-screen place-items-center bg-fondo text-texto">
-        <p className="text-suave">Sesión cerrada. Acá va el login de P4.</p>
-      </div>
-    )
-  }
+// las páginas de la billetera: si no hay sesión, se va al login
+function PrivateLayout() {
+  // en modo demo /app queda abierta sin login
+  if (!DEMO && !getToken()) return <Navigate to="/login" replace />
 
   return (
     <div className="min-h-screen bg-fondo text-texto">
-      <Navbar activa={activa} onCambiar={setActiva} onSalir={salir} />
-
-      {activa === 'Inicio' ? (
-        <Dashboard />
-      ) : (
-        <p className="p-6 text-suave">
-          {activa}: todavía no está en esta entrega.
+      {DEMO && (
+        <p className="bg-acento/15 px-4 py-1.5 text-center text-xs text-acento">
+          Modo demo: datos de prueba guardados en este navegador, sin backend.
         </p>
       )}
+      <Navbar />
+      <Ticker />
+      <Outlet />
     </div>
+  )
+}
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/login" element={<Auth key="login" mode="login" />} />
+        <Route path="/registro" element={<Auth key="register" mode="register" />} />
+
+        <Route path="/app" element={<PrivateLayout />}>
+          <Route index element={<Dashboard />} />
+          <Route path="depositar" element={<Deposit />} />
+          <Route path="intercambiar" element={<Exchange />} />
+        </Route>
+
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }

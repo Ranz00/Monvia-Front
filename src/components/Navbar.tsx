@@ -1,32 +1,42 @@
+import { NavLink, useNavigate } from 'react-router-dom'
 import ThemeButton from './ThemeButton'
+import { logout } from '../api'
 
-// el menú del documento; las que no existen todavía muestran un aviso
-const secciones = ['Inicio', 'Cambiar', 'Movimientos', 'Cotizaciones']
+// menú de la billetera: solo las secciones que existen
+const secciones = [
+  { label: 'Inicio', to: '/app' },
+  { label: 'Depositar', to: '/app/depositar' },
+  { label: 'Intercambiar', to: '/app/intercambiar' },
+]
 
-type Props = {
-  activa: string
-  onCambiar: (seccion: string) => void
-  onSalir: () => void
-}
+export default function Navbar() {
+  const navigate = useNavigate()
 
-export default function Navbar({ activa, onCambiar, onSalir }: Props) {
+  function salir() {
+    logout()
+    navigate('/')
+  }
+
   return (
     <header className="flex items-center justify-between gap-3 border-b border-borde px-4 py-3">
-      <div className="flex items-center gap-6">
-        <span className="font-bold text-acento">MonVia</span>
-        <nav className="flex gap-1 overflow-x-auto">
+      <div className="flex min-w-0 items-center gap-3 sm:gap-6">
+        <NavLink to="/" className="font-bold text-acento">
+          MonVia
+        </NavLink>
+        <nav className="flex min-w-0 gap-1 overflow-x-auto">
           {secciones.map((s) => (
-            <button
-              key={s}
-              onClick={() => onCambiar(s)}
-              className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${
-                activa === s
-                  ? 'bg-acento/15 text-acento'
-                  : 'text-suave hover:text-texto'
-              }`}
+            <NavLink
+              key={s.to}
+              to={s.to}
+              end
+              className={({ isActive }) =>
+                `whitespace-nowrap rounded-lg px-3 py-1.5 text-sm ${
+                  isActive ? 'bg-acento/15 text-acento' : 'text-suave hover:text-texto'
+                }`
+              }
             >
-              {s}
-            </button>
+              {s.label}
+            </NavLink>
           ))}
         </nav>
       </div>
@@ -34,7 +44,7 @@ export default function Navbar({ activa, onCambiar, onSalir }: Props) {
       <div className="flex shrink-0 items-center gap-2">
         <ThemeButton />
         <button
-          onClick={onSalir}
+          onClick={salir}
           className="rounded-lg border border-borde px-3 py-1.5 text-sm text-suave"
         >
           Salir
