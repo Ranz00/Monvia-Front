@@ -3,6 +3,7 @@ import { getToken } from './api'
 import { DEMO } from './demo'
 import Navbar from './components/Navbar'
 import Ticker from './components/Ticker'
+import Chatbot from './components/Chatbot'
 import Home from './pages/Home'
 import Auth from './pages/Auth'
 import Dashboard from './pages/Dashboard'
@@ -44,6 +45,7 @@ export default function App() {
 
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      <Chatbot />
     </BrowserRouter>
   )
 }
