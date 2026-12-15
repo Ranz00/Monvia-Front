@@ -1,20 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Balance, type Rates, type Transaction, type User } from '../api'
+import Movimientos from '../components/Movimientos'
 import { ui } from '../components/ui'
-import { currencyColors, formatAmount, formatDate } from '../format'
-
-// cómo se muestra cada tipo de movimiento
-function describir(t: Transaction) {
-  const sale = t.entries.find((e) => Number(e.amount) < 0)
-  const entra = t.entries.find((e) => Number(e.amount) > 0)
-
-  if (t.type === 'swap' && sale && entra) {
-    return { icono: '💱', titulo: `Intercambio ${sale.currency} → ${entra.currency}` }
-  }
-  if (t.type === 'deposit') return { icono: '🏦', titulo: 'Depósito' }
-  return { icono: '•', titulo: t.type }
-}
+import { currencyColors, formatAmount } from '../format'
 
 export default function Dashboard() {
   const [user, setUser] = useState<User | null>(null)
@@ -221,43 +210,8 @@ export default function Dashboard() {
         </section>
       </div>
 
-      {/* últimos movimientos */}
-      <section className={ui.card}>
-        <h2 className="text-sm font-semibold">Últimos movimientos</h2>
-        {movimientos.length === 0 ? (
-          <p className="mt-3 text-sm text-suave">Aún no hay movimientos.</p>
-        ) : (
-          <ul className="mt-1 divide-y divide-borde">
-            {movimientos.map((m) => {
-              const { icono, titulo } = describir(m)
-              return (
-                <li key={m.id} className="flex items-center gap-3 py-3">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-fondo">
-                    {icono}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="truncate text-sm">{titulo}</p>
-                    <p className="text-xs text-suave">{formatDate(m.created_at)}</p>
-                  </div>
-                  {/* un renglón por asiento: lo que sale y lo que entra */}
-                  <div className="ml-auto text-right text-sm font-semibold">
-                    {m.entries.map((e) => {
-                      const positivo = Number(e.amount) > 0
-                      const decimales = decimalesPorMoneda[e.currency] ?? 2
-                      return (
-                        <p key={e.currency} className={positivo ? 'text-positivo' : ''}>
-                          {positivo ? '+' : '-'}
-                          {formatAmount(Math.abs(Number(e.amount)), decimales)} {e.currency}
-                        </p>
-                      )
-                    })}
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
-        )}
-      </section>
+      {/* últimos movimientos, con filtro por día y "Ver más" */}
+      <Movimientos movimientos={movimientos} decimalesPorMoneda={decimalesPorMoneda} />
     </main>
   )
 }
