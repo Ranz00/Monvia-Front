@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Balance } from '../api'
+import Aviso from '../components/Aviso'
+import ConfirmDialog from '../components/ConfirmDialog'
 import { ui } from '../components/ui'
 import { formatAmount, validateAmount } from '../format'
 
@@ -12,6 +14,7 @@ export default function Deposit() {
   const [error, setError] = useState('')
   const [exito, setExito] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [confirmando, setConfirmando] = useState(false)
 
   function cargarSaldos() {
     return api
@@ -27,7 +30,8 @@ export default function Deposit() {
   const actual = saldos.find((s) => s.currency === moneda)
   const decimales = actual?.decimals ?? 2
 
-  async function handleSubmit(e: FormEvent) {
+  // al apretar "Depositar" se valida y se pide confirmación; todavía no se deposita
+  function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
     setExito('')
@@ -35,6 +39,16 @@ export default function Deposit() {
     const problema = validateAmount(monto, decimales)
     if (problema) return setError(problema)
 
+    setConfirmando(true)
+  }
+
+  function cerrarConfirmacion() {
+    setConfirmando(false)
+  }
+
+  // recién al confirmar se llama a la API
+  async function depositar() {
+    setConfirmando(false)
     setEnviando(true)
     try {
       await api.deposit(moneda, monto)
@@ -92,8 +106,8 @@ export default function Deposit() {
           )}
         </label>
 
-        {error && <p className={ui.error}>{error}</p>}
-        {exito && <p className={ui.success}>{exito}</p>}
+        {error && <Aviso tipo="error">{error}</Aviso>}
+        {exito && <Aviso tipo="exito">{exito}</Aviso>}
 
         <div className="flex gap-2">
           <button type="submit" disabled={enviando || !saldos.length} className={ui.primaryButton}>
@@ -104,6 +118,15 @@ export default function Deposit() {
           </Link>
         </div>
       </form>
+
+      <ConfirmDialog
+        abierto={confirmando}
+        onConfirmar={depositar}
+        onCancelar={cerrarConfirmacion}
+      >
+        Depositar <strong>{monto && formatAmount(monto, decimales)} {moneda}</strong> en tu
+        billetera.
+      </ConfirmDialog>
     </main>
   )
 }
