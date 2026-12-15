@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Balance, type Rate } from '../api'
+import Aviso from '../components/Aviso'
+import ConfirmDialog from '../components/ConfirmDialog'
 import { ui } from '../components/ui'
 import { formatAmount, validateAmount } from '../format'
 
@@ -16,6 +18,7 @@ export default function Exchange() {
   const [error, setError] = useState('')
   const [exito, setExito] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [confirmando, setConfirmando] = useState(false)
 
   function cargarSaldos() {
     return api
@@ -70,7 +73,8 @@ export default function Exchange() {
     setError('')
   }
 
-  async function handleSubmit(e: FormEvent) {
+  // al apretar "Intercambiar" se valida y se pide confirmación; todavía no se intercambia
+  function handleSubmit(e: FormEvent) {
     e.preventDefault()
     setError('')
     setExito('')
@@ -79,6 +83,16 @@ export default function Exchange() {
     if (problema) return setError(problema)
     if (origen && Number(monto) > Number(origen.amount)) return setError('Saldo insuficiente')
 
+    setConfirmando(true)
+  }
+
+  function cerrarConfirmacion() {
+    setConfirmando(false)
+  }
+
+  // recién al confirmar se llama a la API
+  async function intercambiar() {
+    setConfirmando(false)
     setEnviando(true)
     try {
       const r = await api.swap(desde, hacia, monto)
@@ -176,8 +190,8 @@ export default function Exchange() {
           )}
         </div>
 
-        {error && <p className={ui.error}>{error}</p>}
-        {exito && <p className={ui.success}>{exito}</p>}
+        {error && <Aviso tipo="error">{error}</Aviso>}
+        {exito && <Aviso tipo="exito">{exito}</Aviso>}
 
         <div className="flex gap-2">
           <button
@@ -192,6 +206,23 @@ export default function Exchange() {
           </Link>
         </div>
       </form>
+
+      <ConfirmDialog
+        abierto={confirmando}
+        onConfirmar={intercambiar}
+        onCancelar={cerrarConfirmacion}
+      >
+        <p>
+          Cambiar <strong>{monto && formatAmount(monto, decimalesOrigen)} {desde}</strong> a{' '}
+          {hacia}.
+        </p>
+        {recibes !== null && (
+          <p className="mt-1 text-suave">
+            Recibes aprox. {formatAmount(recibes, decimalesDestino)} {hacia}. El monto final se
+            calcula al confirmar.
+          </p>
+        )}
+      </ConfirmDialog>
     </main>
   )
 }
