@@ -119,5 +119,22 @@ export async function demoRequest(path: string, method: string, body?: unknown):
     return { from, to, amount, converted, rate }
   }
 
+  // en la demo no hay otros usuarios: se acepta cualquier correo que no sea el propio
+  if (path === '/transfers' && method === 'POST') {
+    const { email, currency, amount } = datos
+    if (email === usuario.email) throw new Error('No puedes transferirte a ti mismo')
+    if (Number(amount) > (estado.saldos[currency] ?? 0)) throw new Error('Saldo insuficiente')
+
+    estado.saldos[currency] -= Number(amount)
+    // igual que el backend: un asiento del que envía y otro del que recibe
+    const movimiento = nuevoMovimiento('transfer', [
+      { currency, amount: `-${amount}`, rate: null },
+      { currency, amount, rate: null },
+    ])
+    estado.movimientos.unshift(movimiento)
+    guardar(estado)
+    return { transactionId: movimiento.id, currency, amount, to: email }
+  }
+
   throw new Error(`Ruta no simulada en modo demo: ${method} ${path}`)
 }

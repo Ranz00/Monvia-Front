@@ -15,6 +15,7 @@ function describir(t: Transaction) {
     return { icono: '💱', titulo: `Intercambio ${sale.currency} → ${entra.currency}` }
   }
   if (t.type === 'deposit') return { icono: '🏦', titulo: 'Depósito' }
+  if (t.type === 'transfer') return { icono: '💸', titulo: 'Transferencia' }
   return { icono: '•', titulo: t.type }
 }
 
@@ -110,6 +111,11 @@ export default function Movimientos({ movimientos, decimalesPorMoneda }: Props) 
           <ul className="mt-1 divide-y divide-borde">
             {visibles.map((m) => {
               const { icono, titulo } = describir(m)
+              // en una transferencia la API manda los dos asientos (el que sale y el que
+              // entra) a los dos usuarios, sin decir cuál es el propio: se muestra el
+              // monto una sola vez y sin signo
+              const sinSigno = m.type === 'transfer' && m.entries.length > 1
+              const asientos = sinSigno ? m.entries.slice(0, 1) : m.entries
               return (
                 <li key={m.id} className="flex items-center gap-3 py-3">
                   <span className="grid h-9 w-9 place-items-center rounded-full bg-fondo">
@@ -121,12 +127,12 @@ export default function Movimientos({ movimientos, decimalesPorMoneda }: Props) 
                   </div>
                   {/* un renglón por asiento: lo que sale y lo que entra */}
                   <div className="ml-auto text-right text-sm font-semibold">
-                    {m.entries.map((e) => {
-                      const positivo = Number(e.amount) > 0
+                    {asientos.map((e) => {
+                      const positivo = !sinSigno && Number(e.amount) > 0
                       const decimales = decimalesPorMoneda[e.currency] ?? 2
                       return (
                         <p key={e.currency} className={positivo ? 'text-positivo' : ''}>
-                          {positivo ? '+' : '-'}
+                          {sinSigno ? '' : positivo ? '+' : '-'}
                           {formatAmount(Math.abs(Number(e.amount)), decimales)} {e.currency}
                         </p>
                       )

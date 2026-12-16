@@ -51,6 +51,23 @@ describe('Movimientos del dashboard', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(5)
   })
 
+  it('muestra una transferencia con el monto una sola vez y sin signo', () => {
+    renderizar([
+      {
+        id: '1',
+        type: 'transfer',
+        status: 'completed',
+        created_at: enDia(2026, 12, 15),
+        entries: [
+          { currency: 'USD', amount: '-25.00', rate: null },
+          { currency: 'USD', amount: '25.00', rate: null },
+        ],
+      },
+    ])
+    expect(screen.getByText('Transferencia')).toBeInTheDocument()
+    expect(screen.getByText('25,00 USD')).toBeInTheDocument()
+  })
+
   it('no muestra "Ver más movimientos" si hay 5 o menos', () => {
     renderizar(movimientos.slice(0, 5))
     expect(screen.getAllByRole('listitem')).toHaveLength(5)

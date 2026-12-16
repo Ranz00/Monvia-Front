@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../api'
 import Deposit from './Deposit'
 import Exchange from './Exchange'
+import Transfer from './Transfer'
 
 // la API se simula: estos tests no llaman al backend
 vi.mock('../api', () => ({
@@ -14,6 +15,7 @@ vi.mock('../api', () => ({
     rate: vi.fn(),
     deposit: vi.fn(),
     swap: vi.fn(),
+    transfer: vi.fn(),
   },
 }))
 
@@ -105,5 +107,51 @@ describe('Confirmación y avisos en las operaciones', () => {
 
     expect(api.swap).toHaveBeenCalledWith('USD', 'EUR', '500')
     expect(await screen.findByRole('status')).toHaveTextContent('Cambiaste 500,00 USD por 450,00 EUR.')
+  })
+
+  async function completarTransferencia(correo: string, monto: string) {
+    const user = userEvent.setup()
+    renderizar(<Transfer />)
+    await screen.findByText(/Disponible: 1.000,00 USD/)
+    if (correo) await user.type(screen.getByLabelText('Correo del destinatario'), correo)
+    if (monto) await user.type(screen.getByPlaceholderText('100,00'), monto)
+    await user.click(screen.getByRole('button', { name: 'Transferir' }))
+    return user
+  }
+
+  it('Transferir pide confirmación con monto y destinatario antes de enviar', async () => {
+    vi.mocked(api.transfer).mockResolvedValue({ transactionId: '9', currency: 'USD', amount: '250.50', to: 'beto@mail.com' })
+    const user = await completarTransferencia('Beto@Mail.com', '250,50')
+
+    expect(screen.getByRole('dialog')).toHaveTextContent('Transferir 250,50 USD a beto@mail.com.')
+    expect(api.transfer).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }))
+
+    expect(api.transfer).toHaveBeenCalledWith('beto@mail.com', 'USD', '250.50')
+    expect(await screen.findByRole('status')).toHaveTextContent('Transferiste 250,50 USD a beto@mail.com.')
+  })
+
+  it.each([
+    ['sin correo', '', '10', 'Escribe un correo válido'],
+    ['con un correo mal escrito', 'beto@mail', '10', 'Escribe un correo válido'],
+    ['al propio correo', 'A@a.com', '10', 'No puedes transferirte a ti mismo'],
+    ['sin monto', 'beto@mail.com', '', 'Escribe un monto válido'],
+    ['con más de lo disponible', 'beto@mail.com', '1000,01', 'Saldo insuficiente'],
+  ])('no deja transferir %s', async (_caso, correo, monto, mensaje) => {
+    await completarTransferencia(correo, monto)
+
+    expect(screen.getByRole('alert')).toHaveTextContent(mensaje)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(api.transfer).not.toHaveBeenCalled()
+  })
+
+  it('Transferir avisa si el destinatario no existe y conserva lo escrito', async () => {
+    vi.mocked(api.transfer).mockRejectedValue(new Error('No existe una cuenta con ese correo'))
+    const user = await completarTransferencia('nadie@mail.com', '10')
+    await user.click(screen.getByRole('button', { name: 'Confirmar' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('No existe una cuenta con ese correo')
+    expect(screen.getByLabelText('Correo del destinatario')).toHaveValue('nadie@mail.com')
   })
 })
