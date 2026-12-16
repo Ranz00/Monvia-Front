@@ -119,13 +119,12 @@ export default function Dashboard() {
             >
               Intercambiar
             </Link>
-            <button
-              disabled
-              title="Próximamente"
-              className="cursor-not-allowed rounded-lg border border-borde bg-fondo px-1 py-2 text-sm text-suave opacity-60 sm:px-3"
+            <Link
+              to="/app/transferir"
+              className="flex items-center justify-center rounded-lg border border-borde bg-fondo px-1 py-2 text-center text-sm hover:border-acento sm:px-3"
             >
-              Transferir · pronto
-            </button>
+              Transferir
+            </Link>
           </div>
         </div>
       </section>
