@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Balance } from '../api'
+import AmountInput from '../components/AmountInput'
 import Aviso from '../components/Aviso'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { ui } from '../components/ui'
@@ -92,12 +93,11 @@ export default function Deposit() {
 
         <label className={ui.label}>
           Monto
-          <input
-            className={ui.input}
-            inputMode="decimal"
-            placeholder={decimales > 2 ? '0.00150000' : '100.00'}
+          <AmountInput
             value={monto}
-            onChange={(e) => setMonto(e.target.value.replace(',', '.'))}
+            onChange={setMonto}
+            decimals={decimales}
+            placeholder={decimales > 2 ? '0,00150000' : '100,00'}
           />
           {actual && (
             <span className="mt-1 block text-xs">

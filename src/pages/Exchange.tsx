@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Balance, type Rate } from '../api'
+import AmountInput from '../components/AmountInput'
 import Aviso from '../components/Aviso'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { ui } from '../components/ui'
@@ -151,12 +152,11 @@ export default function Exchange() {
 
         <label className={ui.label}>
           Monto en {desde}
-          <input
-            className={ui.input}
-            inputMode="decimal"
-            placeholder={decimalesOrigen > 2 ? '0.00150000' : '500.00'}
+          <AmountInput
             value={monto}
-            onChange={(e) => setMonto(e.target.value.replace(',', '.'))}
+            onChange={setMonto}
+            decimals={decimalesOrigen}
+            placeholder={decimalesOrigen > 2 ? '0,00150000' : '500,00'}
           />
           {origen && (
             <span className="mt-1 block text-xs">
