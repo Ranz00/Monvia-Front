@@ -37,24 +37,25 @@ La app queda en `http://localhost:5173`.
 
 ## Scripts
 
-| Comando | Qué hace |
-| --- | --- |
-| `npm run dev` | desarrollo con recarga automática |
+| Comando            | Qué hace                                               |
+| ------------------ | ------------------------------------------------------ |
+| `npm run dev`      | desarrollo con recarga automática                      |
 | `npm run dev:demo` | corre con datos de prueba en el navegador, sin backend |
-| `npm run build` | compila a `dist/` |
-| `npm run lint` | revisa el código con ESLint |
-| `npm run preview` | sirve la versión compilada |
+| `npm run build`    | compila a `dist/`                                      |
+| `npm run lint`     | revisa el código con ESLint                            |
+| `npm run preview`  | sirve la versión compilada                             |
 
 ## Rutas
 
-| Ruta | Descripción |
-| --- | --- |
-| `/` | presentación |
-| `/login` | ingreso |
-| `/registro` | alta de usuario |
-| `/app` | billetera, requiere sesión |
-| `/app/depositar` | ingreso de fondos |
-| `/app/intercambiar` | intercambio entre monedas |
+| Ruta                | Descripción                              |
+| ------------------- | ---------------------------------------- |
+| `/`                 | presentación                             |
+| `/login`            | ingreso                                  |
+| `/registro`         | alta de usuario                          |
+| `/app`              | billetera, requiere sesión               |
+| `/app/depositar`    | ingreso de fondos                        |
+| `/app/intercambiar` | intercambio entre monedas                |
+| `/app/transferir`   | envío de saldo a otro usuario por correo |
 
 ## Sesión
 
