@@ -25,15 +25,25 @@ Completar `.env`:
 
 ```text
 VITE_API_URL=http://localhost:3000
+VITE_GEMINI_API_KEY=tu_clave_de_gemini
 ```
 
-Es la URL del backend, sin `/` al final y sin `/api`: el cliente lo agrega.
+`VITE_API_URL` es la URL del backend, sin `/` al final y sin `/api`: el cliente lo agrega. `VITE_GEMINI_API_KEY` es la clave del asistente; si falta, el chat solo responde en modo demo.
 
 ```bash
 npm run dev
 ```
 
 La app queda en `http://localhost:5173`.
+
+## Variables de entorno
+
+| Variable | Uso |
+| --- | --- |
+| `VITE_API_URL` | URL del backend, sin `/` al final y sin `/api` |
+| `VITE_GEMINI_API_KEY` | clave de Gemini para el asistente |
+| `VITE_GEMINI_MODEL` | modelo de Gemini, `gemini-2.5-flash` por defecto |
+| `VITE_DEMO` | `true` para el modo demo sin backend (`.env.demo`) |
 
 ## Scripts
 
@@ -44,6 +54,7 @@ La app queda en `http://localhost:5173`.
 | `npm run build` | compila a `dist/` |
 | `npm run lint` | revisa el código con ESLint |
 | `npm run preview` | sirve la versión compilada |
+| `npm test` | corre los tests con Vitest |
 
 ## Rutas
 
@@ -55,6 +66,7 @@ La app queda en `http://localhost:5173`.
 | `/app` | billetera, requiere sesión |
 | `/app/depositar` | ingreso de fondos |
 | `/app/intercambiar` | intercambio entre monedas |
+| `/app/transferir` | envío de saldo a otro usuario por correo |
 
 ## Sesión
 
