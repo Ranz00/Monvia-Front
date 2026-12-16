@@ -42,7 +42,7 @@ describe('Confirmación y avisos en las operaciones', () => {
     vi.mocked(api.deposit).mockResolvedValue({ currency: 'USD', amount: '100' })
     renderizar(<Deposit />)
 
-    await user.type(await screen.findByPlaceholderText('100.00'), '100')
+    await user.type(await screen.findByPlaceholderText('100,00'), '100')
     await user.click(screen.getByRole('button', { name: 'Depositar' }))
 
     expect(screen.getByRole('dialog')).toHaveTextContent('¿Seguro que deseas realizar esta operación?')
@@ -59,7 +59,7 @@ describe('Confirmación y avisos en las operaciones', () => {
     const user = userEvent.setup()
     renderizar(<Deposit />)
 
-    await user.type(await screen.findByPlaceholderText('100.00'), '50')
+    await user.type(await screen.findByPlaceholderText('100,00'), '50')
     await user.click(screen.getByRole('button', { name: 'Depositar' }))
     await user.click(screen.getByRole('button', { name: 'Cancelar' }))
 
@@ -72,7 +72,7 @@ describe('Confirmación y avisos en las operaciones', () => {
     vi.mocked(api.deposit).mockRejectedValue(new Error('No se pudo conectar con el servidor'))
     renderizar(<Deposit />)
 
-    await user.type(await screen.findByPlaceholderText('100.00'), '100')
+    await user.type(await screen.findByPlaceholderText('100,00'), '100')
     await user.click(screen.getByRole('button', { name: 'Depositar' }))
     await user.click(screen.getByRole('button', { name: 'Confirmar' }))
 
@@ -83,7 +83,7 @@ describe('Confirmación y avisos en las operaciones', () => {
     const user = userEvent.setup()
     renderizar(<Deposit />)
 
-    await screen.findByPlaceholderText('100.00')
+    await screen.findByPlaceholderText('100,00')
     await user.click(screen.getByRole('button', { name: 'Depositar' }))
 
     expect(screen.getByRole('alert')).toHaveTextContent('Escribe un monto válido')
@@ -95,7 +95,7 @@ describe('Confirmación y avisos en las operaciones', () => {
     vi.mocked(api.swap).mockResolvedValue({ from: 'USD', to: 'EUR', amount: '500', converted: '450', rate: 0.9 })
     renderizar(<Exchange />)
 
-    await user.type(await screen.findByPlaceholderText('500.00'), '500')
+    await user.type(await screen.findByPlaceholderText('500,00'), '500')
     await user.click(screen.getByRole('button', { name: 'Intercambiar' }))
 
     expect(screen.getByRole('dialog')).toHaveTextContent('Cambiar 500,00 USD a EUR.')
