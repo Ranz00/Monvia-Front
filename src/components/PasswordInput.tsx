@@ -12,7 +12,7 @@ export default function PasswordInput(props: Omit<ComponentProps<'input'>, 'type
         {...props}
         type={visible ? 'text' : 'password'}
         // "ms-reveal" es el ojo propio de Edge: se oculta para que no aparezcan dos
-        className={`${ui.input} pr-11 [&::-ms-reveal]:hidden`}
+        className={`${ui.input} pr-11 aria-invalid:border-negativo [&::-ms-reveal]:hidden`}
       />
       <button
         type="button"
