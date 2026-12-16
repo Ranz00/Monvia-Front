@@ -25,6 +25,10 @@ const movimientos = [
   ...[5, 6, 7].map((n) => deposito(n, enDia(2026, 12, 11, 8 + n))),
 ]
 
+function elegir(campo: 'Desde' | 'Hasta', value: string) {
+  fireEvent.change(screen.getByLabelText(campo), { target: { value } })
+}
+
 function renderizar(lista = movimientos) {
   render(<Movimientos movimientos={lista} decimalesPorMoneda={{ USD: 2 }} />)
 }
@@ -53,21 +57,55 @@ describe('Movimientos del dashboard', () => {
     expect(screen.queryByRole('button', { name: /Ver más/ })).not.toBeInTheDocument()
   })
 
-  it('filtra por un solo día y permite quitar el filtro', async () => {
+  it('filtra por período con los dos días incluidos y permite quitar el filtro', async () => {
     const user = userEvent.setup()
-    renderizar()
+    // se suma uno el 9/12 y otro el 12/12, fuera del período
+    renderizar([deposito(8, enDia(2026, 12, 9)), ...movimientos, deposito(9, enDia(2026, 12, 12))])
 
-    fireEvent.change(screen.getByLabelText('Filtrar por día'), { target: { value: '2026-12-11' } })
-    expect(screen.getAllByRole('listitem')).toHaveLength(3)
-    expect(screen.queryByRole('button', { name: /Ver más/ })).not.toBeInTheDocument()
+    elegir('Desde', '2026-12-10')
+    elegir('Hasta', '2026-12-11')
+    await user.click(screen.getByRole('button', { name: 'Ver más movimientos (2)' }))
+    expect(screen.getAllByRole('listitem')).toHaveLength(7)
 
     await user.click(screen.getByRole('button', { name: 'Quitar filtro' }))
-    expect(screen.getAllByRole('listitem')).toHaveLength(5)
+    expect(screen.getByRole('button', { name: 'Ver más movimientos (4)' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Desde')).toHaveValue('')
+    expect(screen.getByLabelText('Hasta')).toHaveValue('')
   })
 
-  it('avisa cuando no hay movimientos en el día elegido', () => {
+  it('con la misma fecha en los dos campos filtra un solo día, de principio a fin', () => {
+    renderizar([
+      deposito(1, new Date(2026, 11, 10, 23, 59).toISOString()),
+      deposito(2, new Date(2026, 11, 11, 0, 0).toISOString()),
+      deposito(3, new Date(2026, 11, 11, 23, 59).toISOString()),
+      deposito(4, new Date(2026, 11, 12, 0, 0).toISOString()),
+    ])
+    elegir('Desde', '2026-12-11')
+    elegir('Hasta', '2026-12-11')
+    expect(screen.getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('funciona con una sola de las dos fechas', () => {
     renderizar()
-    fireEvent.change(screen.getByLabelText('Filtrar por día'), { target: { value: '2026-12-01' } })
-    expect(screen.getByText('No hay movimientos el 01/12/2026.')).toBeInTheDocument()
+    elegir('Desde', '2026-12-11')
+    expect(screen.getAllByRole('listitem')).toHaveLength(3)
+
+    elegir('Desde', '')
+    elegir('Hasta', '2026-12-10')
+    expect(screen.getAllByRole('listitem')).toHaveLength(4)
+  })
+
+  it('avisa si "Desde" es posterior a "Hasta"', () => {
+    renderizar()
+    elegir('Desde', '2026-12-11')
+    elegir('Hasta', '2026-12-10')
+    expect(screen.getByRole('alert')).toHaveTextContent('no puede ser posterior')
+    expect(screen.queryByRole('listitem')).not.toBeInTheDocument()
+  })
+
+  it('avisa cuando no hay movimientos en el período elegido', () => {
+    renderizar()
+    elegir('Hasta', '2026-12-01')
+    expect(screen.getByText('No hay movimientos en ese período.')).toBeInTheDocument()
   })
 })

@@ -210,7 +210,7 @@ export default function Dashboard() {
         </section>
       </div>
 
-      {/* últimos movimientos, con filtro por día y "Ver más" */}
+      {/* últimos movimientos, con filtro por período y "Ver más" */}
       <Movimientos movimientos={movimientos} decimalesPorMoneda={decimalesPorMoneda} />
     </main>
   )
