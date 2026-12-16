@@ -109,23 +109,22 @@ export default function Dashboard() {
           <div className="mt-3 grid grid-cols-3 gap-2 lg:grid-cols-1">
             <Link
               to="/app/depositar"
-              className="rounded-lg border border-borde bg-fondo px-3 py-2 text-center text-sm hover:border-acento"
+              className="flex items-center justify-center rounded-lg border border-borde bg-fondo px-1 py-2 text-center text-sm hover:border-acento sm:px-3"
             >
               Depositar
             </Link>
             <Link
               to="/app/intercambiar"
-              className="rounded-lg border border-borde bg-fondo px-3 py-2 text-center text-sm hover:border-acento"
+              className="flex items-center justify-center rounded-lg border border-borde bg-fondo px-1 py-2 text-center text-sm hover:border-acento sm:px-3"
             >
               Intercambiar
             </Link>
-            <button
-              disabled
-              title="Próximamente"
-              className="cursor-not-allowed rounded-lg border border-borde bg-fondo px-3 py-2 text-sm text-suave opacity-60"
+            <Link
+              to="/app/transferir"
+              className="flex items-center justify-center rounded-lg border border-borde bg-fondo px-1 py-2 text-center text-sm hover:border-acento sm:px-3"
             >
-              Transferir · pronto
-            </button>
+              Transferir
+            </Link>
           </div>
         </div>
       </section>
@@ -210,7 +209,7 @@ export default function Dashboard() {
         </section>
       </div>
 
-      {/* últimos movimientos, con filtro por día y "Ver más" */}
+      {/* últimos movimientos, con filtro por período y "Ver más" */}
       <Movimientos movimientos={movimientos} decimalesPorMoneda={decimalesPorMoneda} />
     </main>
   )

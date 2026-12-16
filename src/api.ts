@@ -13,7 +13,7 @@ export type Balance = { currency: string; name: string; decimals: number; amount
 
 export type Transaction = {
   id: string
-  type: 'deposit' | 'buy' | 'sell' | 'swap'
+  type: 'deposit' | 'buy' | 'sell' | 'swap' | 'transfer'
   status: string
   created_at: string
   entries: { currency: string; amount: string; rate: string | null }[]
@@ -94,5 +94,10 @@ export const api = {
     request<{ from: string; to: string; amount: string; converted: string; rate: number }>(
       '/swap',
       { method: 'POST', body: { from, to, amount } },
+    ),
+  transfer: (email: string, currency: string, amount: string) =>
+    request<{ transactionId: string; currency: string; amount: string; to: string }>(
+      '/transfers',
+      { method: 'POST', body: { email, currency, amount } },
     ),
 }

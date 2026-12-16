@@ -6,7 +6,7 @@ import Ticker from '../components/Ticker'
 import { ui } from '../components/ui'
 import { currencyColors, formatAmount } from '../format'
 
-// las 3 funciones de la billetera; la transferencia todavía no está
+// las 3 funciones de la billetera
 const funciones = [
   {
     icono: '🏦',
@@ -25,7 +25,7 @@ const funciones = [
     icono: '💸',
     titulo: 'Transferencia',
     texto: 'Envía dinero a otro usuario de MonVia solo con su correo.',
-    disponible: false,
+    disponible: true,
   },
 ]
 

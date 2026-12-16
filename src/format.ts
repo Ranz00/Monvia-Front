@@ -22,10 +22,20 @@ export function formatDate(iso: string) {
   return `${date} · ${time}`
 }
 
+// lo que escribe el usuario -> monto crudo para la API: "2.450,50" -> "2450.50"
+// devuelve null si no es un número. El punto separa miles solo si agrupa de a tres
+// ("1.000", "2.450,50"); si no, es decimal: "100.50" es 100,50 y no 10.050
+export function parseAmountInput(texto: string) {
+  const t = texto.trim()
+  const conMiles = /^[1-9]\d{0,2}(\.\d{3})+(,\d*)?$/.test(t)
+  const limpio = (conMiles ? t.replace(/\./g, '') : t).replace(',', '.')
+  return /^\d*(\.\d*)?$/.test(limpio) ? limpio : null
+}
+
 // valida el monto como texto: número positivo con hasta "decimals" decimales
 export function validateAmount(text: string, decimals: number) {
   const regex = new RegExp(`^\\d{1,12}(\\.\\d{1,${decimals}})?$`)
-  if (!regex.test(text)) return `Escribe un monto válido (hasta ${decimals} decimales, con punto)`
+  if (!regex.test(text)) return `Escribe un monto válido (hasta ${decimals} decimales, con coma)`
   if (Number(text) <= 0) return 'El monto debe ser mayor a 0'
   return ''
 }

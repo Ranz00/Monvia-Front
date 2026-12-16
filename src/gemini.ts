@@ -9,7 +9,8 @@ export type ChatMessage = {
 }
 
 const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API_KEY?.trim() ?? ''
-const GEMINI_MODEL = import.meta.env.VITE_GEMINI_MODEL?.trim() || 'gemini-2.5-flash'
+const GEMINI_MODEL =
+  import.meta.env.VITE_GEMINI_MODEL?.trim() || 'gemini-2.5-flash'
 
 // instrucciones fijas para limitar el alcance del asistente
 const SYSTEM_INSTRUCTION = `Eres el asistente virtual de MonVia, una billetera virtual multimoneda de práctica.
@@ -19,24 +20,32 @@ Información sobre MonVia que sí conoces:
   1. Inicio: muestra los saldos por moneda, el total aproximado en USD, la distribución y los últimos movimientos.
   2. Depositar (/app/depositar): permite cargar dinero simulado en la moneda elegida.
   3. Intercambiar (/app/intercambiar): permite cambiar parte de una moneda a otra usando cotizaciones reales de Frankfurter.
-- Transferencias entre usuarios: figura como "Próximamente", aún no está habilitada.
+  4. Transferir (/app/transferir): permite enviar saldo de tu billetera a otro usuario de MonVia solo con su correo, en la misma moneda.
 - Es una aplicación de práctica con fondos simulados (no hay dinero real ni tarjetas).
 
 Reglas estrictas que SIEMPRE debes cumplir:
 1. NO tienes acceso a la cuenta del usuario, ni a sus saldos, dinero, historial ni correo. Si te preguntan cuánto dinero tienen o por sus movimientos, responde que por privacidad y seguridad no puedes consultar los saldos ni datos de la cuenta, y sugiere revisarlos en la sección "Inicio".
-2. NO puedes realizar, confirmar ni ejecutar depósitos, intercambios, transferencias ni ningún tipo de transacción. Si te piden hacer una operación, aclara que no puedes ejecutar transacciones y explícales cómo hacerla manualmente desde "Depositar" o "Intercambiar".
+2. NO puedes realizar, confirmar ni ejecutar depósitos, intercambios, transferencias ni ningún tipo de transacción. Si te piden hacer una operación, aclara que no puedes ejecutar transacciones y explícales cómo hacerla manualmente desde "Depositar", "Intercambiar" o "Transferir".
 3. Responde siempre en español, de forma clara, breve y amable.`
 
 // respuesta simulada cuando se corre en modo demo sin VITE_GEMINI_API_KEY
 function respuestaDemo(pregunta: string): string {
   const texto = pregunta.toLowerCase()
 
-  if (/(saldo|cuánto dinero|cuanto dinero|balance|tengo en|mi cuenta|movimiento)/.test(texto)) {
+  if (
+    /(saldo|cuánto dinero|cuanto dinero|balance|tengo en|mi cuenta|movimiento)/.test(
+      texto,
+    )
+  ) {
     return 'Por seguridad no tengo acceso a tus saldos, movimientos ni datos de cuenta. Puedes consultar tu dinero disponible directamente en la sección Inicio de tu billetera.'
   }
 
-  if (/(deposita|depositar|cargar|intercambia|cambiar|compra|vende|transferi|transacción|transaccion|envía|enviar)/.test(texto)) {
-    return 'No puedo realizar transacciones ni mover dinero por ti. Para operar manualmente, entra en "Depositar" o "Intercambiar" desde el menú superior de la billetera.'
+  if (
+    /(deposita|depositar|cargar|intercambia|cambiar|compra|vende|transferi|transacción|transaccion|envía|enviar)/.test(
+      texto,
+    )
+  ) {
+    return 'No puedo realizar transacciones ni mover dinero por ti. Para operar manualmente, entra en "Depositar", "Intercambiar" o "Transferir" desde el menú superior de la billetera.'
   }
 
   if (/(moneda|divisa|btc|bitcoin|usd|eur|gbp)/.test(texto)) {
@@ -50,12 +59,16 @@ export function geminiConfigurado() {
   return Boolean(GEMINI_API_KEY)
 }
 
-export async function enviarMensajeGemini(historial: ChatMessage[]): Promise<string> {
+export async function enviarMensajeGemini(
+  historial: ChatMessage[],
+): Promise<string> {
   const ultimo = historial.at(-1)?.text ?? ''
 
   if (!GEMINI_API_KEY) {
     if (DEMO) return respuestaDemo(ultimo)
-    throw new Error('Falta configurar VITE_GEMINI_API_KEY en el archivo .env del frontend.')
+    throw new Error(
+      'Falta configurar VITE_GEMINI_API_KEY en el archivo .env del frontend.',
+    )
   }
 
   const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
