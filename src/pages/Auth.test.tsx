@@ -47,12 +47,12 @@ describe('Validación del registro', () => {
     renderizar('register')
     await user.type(screen.getByLabelText('Nombre'), '   ')
     await user.type(screen.getByLabelText('Correo'), 'ana@correo')
-    await user.type(screen.getByLabelText('Contraseña'), '12345')
+    await user.type(screen.getByLabelText('Contraseña'), '1234567')
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
     expect(screen.getByLabelText('Nombre')).toBeInvalid()
     expect(screen.getByText(/Escribe un correo válido/)).toBeInTheDocument()
-    expect(screen.getByText('La contraseña debe tener al menos 6 caracteres')).toBeInTheDocument()
+    expect(screen.getByText('La contraseña debe tener al menos 8 caracteres')).toBeInTheDocument()
     expect(api.register).not.toHaveBeenCalled()
   })
 
@@ -61,7 +61,7 @@ describe('Validación del registro', () => {
     vi.mocked(api.register).mockResolvedValue({ token: 'abc', user: usuario })
     renderizar('register')
     await user.type(screen.getByLabelText('Nombre'), ' Ana ')
-    await user.type(screen.getByLabelText('Contraseña'), '123456')
+    await user.type(screen.getByLabelText('Contraseña'), 'secreta1')
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
     expect(screen.getByText('Escribe tu correo')).toBeInTheDocument()
     expect(screen.getByLabelText('Correo')).toHaveFocus()
@@ -70,7 +70,7 @@ describe('Validación del registro', () => {
     expect(screen.queryByText(/Escribe/)).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
-    expect(api.register).toHaveBeenCalledWith('Ana', 'ana@correo.com', '123456')
+    expect(api.register).toHaveBeenCalledWith('Ana', 'ana@correo.com', 'secreta1')
     expect(saveToken).toHaveBeenCalledWith('abc')
   })
 
@@ -80,7 +80,7 @@ describe('Validación del registro', () => {
     renderizar('register')
     await user.type(screen.getByLabelText('Nombre'), 'Ana')
     await user.type(screen.getByLabelText('Correo'), 'ana@correo.com')
-    await user.type(screen.getByLabelText('Contraseña'), '123456')
+    await user.type(screen.getByLabelText('Contraseña'), 'secreta1')
     await user.click(screen.getByRole('button', { name: 'Crear cuenta' }))
 
     expect(await screen.findByText('Ya existe una cuenta con ese correo')).toBeInTheDocument()
