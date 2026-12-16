@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { api, getToken, saveToken } from '../api'
+import PasswordInput from '../components/PasswordInput'
 import ThemeButton from '../components/ThemeButton'
 import { ui } from '../components/ui'
 import { MIN_PASSWORD, validarRegistro } from '../validacion'
@@ -129,11 +130,11 @@ export default function Auth({ mode }: Props) {
           </div>
 
           <div>
-            <label className={ui.label}>
-              Contraseña
-              <input
-                className={claseInput}
-                type="password"
+            {/* el botón de ojo va fuera del label para que no forme parte de su texto */}
+            <div className={ui.label}>
+              <label htmlFor="password">Contraseña</label>
+              <PasswordInput
+                id="password"
                 name="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
@@ -142,7 +143,7 @@ export default function Auth({ mode }: Props) {
                 aria-invalid={Boolean(errores.password)}
                 aria-describedby={isRegister ? 'ayuda-password' : undefined}
               />
-            </label>
+            </div>
             {isRegister && (
               <p
                 id="ayuda-password"

@@ -27,54 +27,68 @@ function diaLocal(iso: string) {
   return `${d.getFullYear()}-${mes}-${dia}`
 }
 
-// "2026-12-04" -> "04/12/2026"
-function mostrarDia(dia: string) {
-  const [anio, mes, d] = dia.split('-')
-  return `${d}/${mes}/${anio}`
-}
+const claseFecha =
+  'mt-1 block w-full min-w-0 rounded-lg border border-borde bg-fondo px-2 py-1 text-xs text-texto outline-none focus:border-acento'
 
 type Props = {
   movimientos: Transaction[]
   decimalesPorMoneda: Record<string, number>
 }
 
-// lista de movimientos con filtro por día: muestra los primeros 5 y el resto con "Ver más"
+// lista de movimientos con filtro por período: muestra los primeros 5 y el resto con "Ver más"
 export default function Movimientos({ movimientos, decimalesPorMoneda }: Props) {
-  const [dia, setDia] = useState('')
+  const [desde, setDesde] = useState('')
+  const [hasta, setHasta] = useState('')
   const [verTodos, setVerTodos] = useState(false)
 
-  // primero se filtra por día y después se corta en 5
-  const filtrados = dia ? movimientos.filter((m) => diaLocal(m.created_at) === dia) : movimientos
+  // las fechas son "aaaa-mm-dd", así que se pueden comparar como texto
+  const periodoInvalido = desde !== '' && hasta !== '' && desde > hasta
+
+  // primero se filtra por período (los dos días incluidos) y después se corta en 5;
+  // si falta una de las fechas, ese lado queda sin límite
+  const filtrados = movimientos.filter((m) => {
+    const dia = diaLocal(m.created_at)
+    return (!desde || dia >= desde) && (!hasta || dia <= hasta)
+  })
   const visibles = verTodos ? filtrados : filtrados.slice(0, MOVIMIENTOS_VISIBLES)
   const ocultos = filtrados.length - visibles.length
 
-  function cambiarDia(valor: string) {
-    setDia(valor)
+  function cambiarPeriodo(nuevoDesde: string, nuevoHasta: string) {
+    setDesde(nuevoDesde)
+    setHasta(nuevoHasta)
     // con otro filtro se vuelve a la vista corta
     setVerTodos(false)
   }
 
   return (
     <section className={ui.card}>
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <h2 className="text-sm font-semibold">Últimos movimientos</h2>
         {movimientos.length > 0 && (
-          <div className="flex items-center gap-2">
-            <label htmlFor="filtro-dia" className="text-xs text-suave">
-              Filtrar por día
+          <div className="flex w-full flex-wrap items-end gap-2 sm:w-auto">
+            <label className="min-w-0 flex-1 text-xs text-suave sm:flex-none">
+              Desde
+              <input
+                type="date"
+                value={desde}
+                onChange={(e) => cambiarPeriodo(e.target.value, hasta)}
+                className={claseFecha}
+              />
             </label>
-            <input
-              id="filtro-dia"
-              type="date"
-              value={dia}
-              onChange={(e) => cambiarDia(e.target.value)}
-              className="rounded-lg border border-borde bg-fondo px-2 py-1 text-xs text-texto outline-none focus:border-acento"
-            />
-            {dia && (
+            <label className="min-w-0 flex-1 text-xs text-suave sm:flex-none">
+              Hasta
+              <input
+                type="date"
+                value={hasta}
+                onChange={(e) => cambiarPeriodo(desde, e.target.value)}
+                className={claseFecha}
+              />
+            </label>
+            {(desde || hasta) && (
               <button
                 type="button"
-                onClick={() => cambiarDia('')}
-                className="text-xs text-acento hover:underline"
+                onClick={() => cambiarPeriodo('', '')}
+                className="py-1 text-xs text-acento hover:underline"
               >
                 Quitar filtro
               </button>
@@ -85,8 +99,12 @@ export default function Movimientos({ movimientos, decimalesPorMoneda }: Props) 
 
       {movimientos.length === 0 ? (
         <p className="mt-3 text-sm text-suave">Aún no hay movimientos.</p>
+      ) : periodoInvalido ? (
+        <p role="alert" className={`${ui.error} mt-3`}>
+          La fecha "Desde" no puede ser posterior a "Hasta".
+        </p>
       ) : filtrados.length === 0 ? (
-        <p className="mt-3 text-sm text-suave">No hay movimientos el {mostrarDia(dia)}.</p>
+        <p className="mt-3 text-sm text-suave">No hay movimientos en ese período.</p>
       ) : (
         <>
           <ul className="mt-1 divide-y divide-borde">
