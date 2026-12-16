@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { api, getToken, saveToken } from '../api'
+import PasswordInput from '../components/PasswordInput'
 import ThemeButton from '../components/ThemeButton'
 import { ui } from '../components/ui'
 
@@ -84,11 +85,11 @@ export default function Auth({ mode }: Props) {
             />
           </label>
 
-          <label className={ui.label}>
-            Contraseña
-            <input
-              className={ui.input}
-              type="password"
+          {/* el botón de ojo va fuera del label para que no forme parte de su texto */}
+          <div className={ui.label}>
+            <label htmlFor="password">Contraseña</label>
+            <PasswordInput
+              id="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -98,7 +99,7 @@ export default function Auth({ mode }: Props) {
             {isRegister && (
               <span className="mt-1 block text-xs">Mínimo 6 caracteres.</span>
             )}
-          </label>
+          </div>
 
           {error && <p className={ui.error}>{error}</p>}
 
