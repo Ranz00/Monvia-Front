@@ -4,7 +4,7 @@ import { api, getToken, type Rates } from '../api'
 import ThemeButton from '../components/ThemeButton'
 import Ticker from '../components/Ticker'
 import { ui } from '../components/ui'
-import { currencyColors, formatAmount } from '../format'
+import { currencyColors, formatAmount, fuenteTasas } from '../format'
 
 // las 3 funciones de la billetera
 const funciones = [
@@ -36,7 +36,7 @@ const beneficios = [
   },
   {
     titulo: 'Cotizaciones reales',
-    texto: 'Los intercambios usan la tasa del día de Frankfurter, y antes de confirmar ves cuánto recibes.',
+    texto: 'Los intercambios usan la cotización del día (CurrencyFreaks y Frankfurter) y antes de confirmar ves cuánto recibes.',
   },
   {
     titulo: 'Historial de movimientos',
@@ -164,7 +164,7 @@ export default function Home() {
               )}
 
               <p className="text-xs opacity-70">
-                {rates?.date ? `Frankfurter · ${rates.date}` : 'Fondos simulados'}
+                {rates?.date ? `${fuenteTasas()} · ${rates.date}` : 'Fondos simulados'}
               </p>
             </div>
           </div>

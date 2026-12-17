@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { api, type Balance, type Rates, type Transaction, type User } from '../api'
 import Movimientos from '../components/Movimientos'
 import { ui } from '../components/ui'
-import { currencyColors, formatAmount } from '../format'
+import { currencyColors, formatAmount, fuenteTasas } from '../format'
 
 export default function Dashboard() {
   const [user, setUser] = useState<User | null>(null)
@@ -201,7 +201,9 @@ export default function Dashboard() {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-xs text-suave">Frankfurter · {rates.date}</p>
+              <p className="mt-3 text-xs text-suave">
+                {fuenteTasas()} · {rates.date}
+              </p>
             </>
           ) : (
             <p className="mt-3 text-sm text-suave">No se pudieron cargar las cotizaciones.</p>

@@ -9,6 +9,8 @@ const secciones = [
   { label: 'Depositar', to: '/app/depositar' },
   { label: 'Intercambiar', to: '/app/intercambiar' },
   { label: 'Transferir', to: '/app/transferir' },
+  { label: 'Metas', to: '/app/metas' },
+  { label: 'Alertas', to: '/app/alertas' },
 ]
 
 export default function Navbar() {

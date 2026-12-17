@@ -13,5 +13,5 @@ export async function ratesUsdDirecto(): Promise<Rates> {
   const data = (await res.json()) as { date: string; quote: string; rate: number }[]
   const rates: Record<string, number> = {}
   for (const r of data) rates[r.quote] = r.rate
-  return { base: 'USD', date: data[0]?.date ?? null, rates }
+  return { base: 'USD', date: data[0]?.date ?? null, source: 'Frankfurter', rates }
 }

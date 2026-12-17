@@ -16,12 +16,36 @@ const monedas = [
 // por si Frankfurter no responde: 1 USD = X
 const tasasRespaldo: Record<string, number> = { EUR: 0.92, GBP: 0.77, BTC: 0.0000189 }
 
-type Estado = { saldos: Record<string, number>; movimientos: Transaction[] }
+type Estado = {
+  saldos: Record<string, number>
+  movimientos: Transaction[]
+  metas?: MetaDemo[]
+  alertas?: AlertaDemo[]
+}
+
+type MetaDemo = {
+  id: string
+  name: string
+  currency: string
+  targetAmount: string
+  created_at: string
+}
+
+type AlertaDemo = {
+  id: string
+  base: string
+  quote: string
+  direction: 'above' | 'below'
+  targetRate: string
+  triggeredAt: string | null
+  triggeredRate: string | null
+  created_at: string
+}
 
 function leer(): Estado {
   const guardado = localStorage.getItem('demo-wallet')
-  if (guardado) return JSON.parse(guardado)
-  return { saldos: { USD: 0, EUR: 0, GBP: 0, BTC: 0 }, movimientos: [] }
+  if (guardado) return { metas: [], alertas: [], ...JSON.parse(guardado) }
+  return { saldos: { USD: 0, EUR: 0, GBP: 0, BTC: 0 }, movimientos: [], metas: [], alertas: [] }
 }
 
 function guardar(estado: Estado) {
@@ -43,7 +67,7 @@ async function tasasUsd(): Promise<{ date: string; rates: Record<string, number>
 async function tasaPar(from: string, to: string) {
   const { date, rates } = await tasasUsd()
   const usd = { USD: 1, ...rates } as Record<string, number>
-  return { date, base: from, quote: to, rate: usd[to] / usd[from] }
+  return { date, base: from, quote: to, source: 'Frankfurter', rate: usd[to] / usd[from] }
 }
 
 function nuevoMovimiento(type: Transaction['type'], entries: Transaction['entries']): Transaction {
@@ -81,7 +105,7 @@ export async function demoRequest(path: string, method: string, body?: unknown):
 
   if (path.startsWith('/rates?')) {
     const { date, rates } = await tasasUsd()
-    return { base: 'USD', date, rates }
+    return { base: 'USD', date, source: 'Frankfurter', rates }
   }
 
   if (path.startsWith('/rates/')) {
@@ -134,6 +158,83 @@ export async function demoRequest(path: string, method: string, body?: unknown):
     estado.movimientos.unshift(movimiento)
     guardar(estado)
     return { transactionId: movimiento.id, currency, amount, to: email }
+  }
+
+  if (path === '/goals' && method === 'GET') {
+    return (estado.metas ?? []).map((m) => {
+      const decimales = decimalesDe(m.currency)
+      return {
+        ...m,
+        decimals: decimales,
+        saved: (estado.saldos[m.currency] ?? 0).toFixed(decimales),
+      }
+    })
+  }
+
+  if (path === '/goals' && method === 'POST') {
+    const meta: MetaDemo = {
+      id: String(Date.now()),
+      name: datos.name ?? '',
+      currency: datos.currency ?? 'USD',
+      targetAmount: datos.targetAmount ?? '0',
+      created_at: new Date().toISOString(),
+    }
+    estado.metas = [meta, ...(estado.metas ?? [])]
+    guardar(estado)
+    return { id: meta.id }
+  }
+
+  if (path.startsWith('/goals/') && method === 'DELETE') {
+    const id = path.split('/')[2]
+    estado.metas = (estado.metas ?? []).filter((m) => m.id !== id)
+    guardar(estado)
+    return { ok: true }
+  }
+
+  if (path === '/alerts' && method === 'GET') {
+    const alertas: (AlertaDemo & { rate: number | null })[] = []
+    for (const a of estado.alertas ?? []) {
+      let rate: number | null = null
+      try {
+        rate = (await tasaPar(a.base, a.quote)).rate
+      } catch {
+        // sin tasa: queda pendiente
+      }
+      if (!a.triggeredAt && rate !== null) {
+        const objetivo = Number(a.targetRate)
+        const cumple = a.direction === 'above' ? rate >= objetivo : rate <= objetivo
+        if (cumple) {
+          a.triggeredAt = new Date().toISOString()
+          a.triggeredRate = String(rate)
+        }
+      }
+      alertas.push({ ...a, rate })
+    }
+    guardar(estado)
+    return alertas
+  }
+
+  if (path === '/alerts' && method === 'POST') {
+    const alerta: AlertaDemo = {
+      id: String(Date.now()),
+      base: datos.base ?? 'USD',
+      quote: datos.quote ?? 'EUR',
+      direction: datos.direction === 'below' ? 'below' : 'above',
+      targetRate: datos.targetRate ?? '0',
+      triggeredAt: null,
+      triggeredRate: null,
+      created_at: new Date().toISOString(),
+    }
+    estado.alertas = [alerta, ...(estado.alertas ?? [])]
+    guardar(estado)
+    return { id: alerta.id }
+  }
+
+  if (path.startsWith('/alerts/') && method === 'DELETE') {
+    const id = path.split('/')[2]
+    estado.alertas = (estado.alertas ?? []).filter((a) => a.id !== id)
+    guardar(estado)
+    return { ok: true }
   }
 
   throw new Error(`Ruta no simulada en modo demo: ${method} ${path}`)
