@@ -22,6 +22,11 @@ export function formatDate(iso: string) {
   return `${date} · ${time}`
 }
 
+// los dos proveedores de tasas del backend, con el mismo formato que el pie original
+export function fuenteTasas() {
+  return 'CurrencyFreaks · Frankfurter'
+}
+
 // lo que escribe el usuario -> monto crudo para la API: "2.450,50" -> "2450.50"
 // devuelve null si no es un número. El punto separa miles solo si agrupa de a tres
 // ("1.000", "2.450,50"); si no, es decimal: "100.50" es 100,50 y no 10.050

@@ -10,6 +10,8 @@ import Dashboard from './pages/Dashboard'
 import Deposit from './pages/Deposit'
 import Exchange from './pages/Exchange'
 import Transfer from './pages/Transfer'
+import Metas from './pages/Metas'
+import Alertas from './pages/Alertas'
 
 // las páginas de la billetera: si no hay sesión, se va al login
 function PrivateLayout() {
@@ -43,6 +45,8 @@ export default function App() {
           <Route path="depositar" element={<Deposit />} />
           <Route path="intercambiar" element={<Exchange />} />
           <Route path="transferir" element={<Transfer />} />
+          <Route path="metas" element={<Metas />} />
+          <Route path="alertas" element={<Alertas />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />
