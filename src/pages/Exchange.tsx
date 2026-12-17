@@ -5,9 +5,9 @@ import AmountInput from '../components/AmountInput'
 import Aviso from '../components/Aviso'
 import ConfirmDialog from '../components/ConfirmDialog'
 import { ui } from '../components/ui'
-import { formatAmount, validateAmount } from '../format'
+import { formatAmount, fuenteTasas, validateAmount } from '../format'
 
-// intercambio: pasa parte de una moneda a otra con la tasa de Frankfurter
+// intercambio: pasa parte de una moneda a otra con la cotización del backend
 // ej: de 1000 USD cambio 500 a EUR -> quedan 500 USD y el equivalente en EUR
 export default function Exchange() {
   const [saldos, setSaldos] = useState<Balance[]>([])
@@ -74,6 +74,19 @@ export default function Exchange() {
     setError('')
   }
 
+  // atajos de compra y venta: comprar = USD -> moneda, vender = moneda -> USD
+  function comprar() {
+    setDesde('USD')
+    if (hacia === 'USD') setHacia('EUR')
+    setError('')
+  }
+
+  function vender() {
+    setHacia('USD')
+    if (desde === 'USD') setDesde('EUR')
+    setError('')
+  }
+
   // al apretar "Intercambiar" se valida y se pide confirmación; todavía no se intercambia
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -116,6 +129,17 @@ export default function Exchange() {
         <p className="text-sm text-suave">
           Pasa parte de una moneda a otra con la cotización del día.
         </p>
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <button type="button" onClick={comprar} className={ui.secondaryButton}>
+            Comprar
+          </button>
+          <button type="button" onClick={vender} className={ui.secondaryButton}>
+            Vender
+          </button>
+          <span className="text-xs text-suave">
+            Comprar: USD → otra moneda · Vender: otra moneda → USD
+          </span>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className={`${ui.card} space-y-4`}>
@@ -180,7 +204,8 @@ export default function Exchange() {
                 </span>
               </p>
               <p className="mt-1 text-xs text-suave">
-                Frankfurter · {tasaActual.date}. El monto final se calcula al confirmar.
+                {fuenteTasas()} · {tasaActual.date}. El monto final se calcula al
+                confirmar.
               </p>
             </>
           ) : (

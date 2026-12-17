@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Transaction } from '../api'
+import { descargarMovimientosCsv, type Transaction } from '../api'
 import { formatAmount, formatDate } from '../format'
 import { ui } from './ui'
 
@@ -28,6 +28,15 @@ function diaLocal(iso: string) {
   return `${d.getFullYear()}-${mes}-${dia}`
 }
 
+// tipos de movimiento que acepta el filtro (los mismos del backend)
+const TIPOS: { valor: Transaction['type']; texto: string }[] = [
+  { valor: 'deposit', texto: 'Depósitos' },
+  { valor: 'swap', texto: 'Intercambios' },
+  { valor: 'transfer', texto: 'Transferencias' },
+  { valor: 'buy', texto: 'Compras' },
+  { valor: 'sell', texto: 'Ventas' },
+]
+
 const claseFecha =
   'mt-1 block w-full min-w-0 rounded-lg border border-borde bg-fondo px-2 py-1 text-xs text-texto outline-none focus:border-acento'
 
@@ -40,16 +49,29 @@ type Props = {
 export default function Movimientos({ movimientos, decimalesPorMoneda }: Props) {
   const [desde, setDesde] = useState('')
   const [hasta, setHasta] = useState('')
+  const [moneda, setMoneda] = useState('')
+  const [tipo, setTipo] = useState('')
   const [verTodos, setVerTodos] = useState(false)
+  const [exportando, setExportando] = useState(false)
+  const [errorCsv, setErrorCsv] = useState('')
 
   // las fechas son "aaaa-mm-dd", así que se pueden comparar como texto
   const periodoInvalido = desde !== '' && hasta !== '' && desde > hasta
 
-  // primero se filtra por período (los dos días incluidos) y después se corta en 5;
+  // monedas que aparecen en los movimientos, para el selector
+  const monedas = [...new Set(movimientos.flatMap((m) => m.entries.map((e) => e.currency)))].sort()
+  const hayFiltros = desde || hasta || moneda || tipo
+
+  // primero se filtra por período (los dos días incluidos), moneda y tipo, y después se corta en 5;
   // si falta una de las fechas, ese lado queda sin límite
   const filtrados = movimientos.filter((m) => {
     const dia = diaLocal(m.created_at)
-    return (!desde || dia >= desde) && (!hasta || dia <= hasta)
+    return (
+      (!desde || dia >= desde) &&
+      (!hasta || dia <= hasta) &&
+      (!moneda || m.entries.some((e) => e.currency === moneda)) &&
+      (!tipo || m.type === tipo)
+    )
   })
   const visibles = verTodos ? filtrados : filtrados.slice(0, MOVIMIENTOS_VISIBLES)
   const ocultos = filtrados.length - visibles.length
@@ -59,6 +81,32 @@ export default function Movimientos({ movimientos, decimalesPorMoneda }: Props) 
     setHasta(nuevoHasta)
     // con otro filtro se vuelve a la vista corta
     setVerTodos(false)
+  }
+
+  function quitarFiltros() {
+    setDesde('')
+    setHasta('')
+    setMoneda('')
+    setTipo('')
+    setVerTodos(false)
+  }
+
+  // el CSV se pide al backend con los mismos filtros elegidos en pantalla
+  async function exportar() {
+    setErrorCsv('')
+    setExportando(true)
+    try {
+      await descargarMovimientosCsv({
+        currency: moneda || undefined,
+        type: tipo || undefined,
+        from: desde || undefined,
+        to: hasta || undefined,
+      })
+    } catch (err) {
+      setErrorCsv((err as Error).message)
+    } finally {
+      setExportando(false)
+    }
   }
 
   return (
@@ -85,18 +133,68 @@ export default function Movimientos({ movimientos, decimalesPorMoneda }: Props) 
                 className={claseFecha}
               />
             </label>
-            {(desde || hasta) && (
+            <label className="min-w-0 flex-1 text-xs text-suave sm:flex-none">
+              Moneda
+              <select
+                value={moneda}
+                onChange={(e) => {
+                  setMoneda(e.target.value)
+                  setVerTodos(false)
+                }}
+                className={claseFecha}
+              >
+                <option value="">Todas</option>
+                {monedas.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="min-w-0 flex-1 text-xs text-suave sm:flex-none">
+              Tipo
+              <select
+                value={tipo}
+                onChange={(e) => {
+                  setTipo(e.target.value)
+                  setVerTodos(false)
+                }}
+                className={claseFecha}
+              >
+                <option value="">Todos</option>
+                {TIPOS.map((t) => (
+                  <option key={t.valor} value={t.valor}>
+                    {t.texto}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {hayFiltros && (
               <button
                 type="button"
-                onClick={() => cambiarPeriodo('', '')}
+                onClick={quitarFiltros}
                 className="py-1 text-xs text-acento hover:underline"
               >
                 Quitar filtro
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => void exportar()}
+              disabled={exportando || periodoInvalido}
+              className="rounded-lg border border-borde px-3 py-1 text-xs text-suave hover:text-texto disabled:opacity-50"
+            >
+              {exportando ? 'Exportando…' : 'Exportar CSV'}
+            </button>
           </div>
         )}
       </div>
+
+      {errorCsv && (
+        <p role="alert" className={`${ui.error} mt-2`}>
+          {errorCsv}
+        </p>
+      )}
 
       {movimientos.length === 0 ? (
         <p className="mt-3 text-sm text-suave">Aún no hay movimientos.</p>

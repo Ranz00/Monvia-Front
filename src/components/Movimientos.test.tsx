@@ -125,4 +125,31 @@ describe('Movimientos del dashboard', () => {
     elegir('Hasta', '2026-12-01')
     expect(screen.getByText('No hay movimientos en ese período.')).toBeInTheDocument()
   })
+
+  it('filtra por moneda y tipo, y quita los tres filtros juntos', async () => {
+    const user = userEvent.setup()
+    renderizar([
+      ...movimientos,
+      {
+        id: '8',
+        type: 'swap',
+        status: 'completed',
+        created_at: enDia(2026, 12, 12),
+        entries: [
+          { currency: 'USD', amount: '-10.00', rate: '0.93' },
+          { currency: 'EUR', amount: '9.30', rate: '0.93' },
+        ],
+      },
+    ])
+
+    await user.selectOptions(screen.getByLabelText('Moneda'), 'EUR')
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
+    expect(screen.getByText('Intercambio USD → EUR')).toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText('Tipo'), 'deposit')
+    expect(screen.getByText('No hay movimientos en ese período.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Quitar filtro' }))
+    expect(screen.getAllByRole('listitem')).toHaveLength(5)
+  })
 })

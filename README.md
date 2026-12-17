@@ -43,7 +43,15 @@ La app queda en `http://localhost:5173`.
 | `VITE_API_URL` | URL del backend, sin `/` al final y sin `/api` |
 | `VITE_GEMINI_API_KEY` | clave de Gemini para el asistente |
 | `VITE_GEMINI_MODEL` | modelo de Gemini, `gemini-2.5-flash` por defecto |
+| `VITE_GROQ_API_KEY` | opcional: respaldo gratis del chat (Groq) |
+| `VITE_GROQ_MODEL` | opcional: `openai/gpt-oss-120b` por defecto |
+| `VITE_OPENROUTER_API_KEY` | opcional: respaldo gratis del chat (OpenRouter) |
+| `VITE_OPENROUTER_MODEL` | opcional: `z-ai/glm-5.3:free` por defecto |
+| `VITE_DEEPSEEK_API_KEY` / `VITE_DEEPSEEK_MODEL` | opcional pago: solo se usa si están las dos |
+| `VITE_ANTHROPIC_API_KEY` / `VITE_ANTHROPIC_MODEL` | opcional pago (Claude): solo se usa si están las dos |
 | `VITE_DEMO` | `true` para el modo demo sin backend (`.env.demo`) |
+
+El chat prueba los proveedores en orden Gemini → Groq → OpenRouter → DeepSeek → Claude y se saltea los que no tengan key. Las keys del front quedan visibles en el bundle: usar keys dedicadas y gratuitas, y rotarlas después de la demo.
 
 ## Scripts
 
@@ -65,8 +73,10 @@ La app queda en `http://localhost:5173`.
 | `/registro` | alta de usuario |
 | `/app` | billetera, requiere sesión |
 | `/app/depositar` | ingreso de fondos |
-| `/app/intercambiar` | intercambio entre monedas |
+| `/app/intercambiar` | intercambio entre monedas (botones Comprar y Vender) |
 | `/app/transferir` | envío de saldo a otro usuario por correo |
+| `/app/metas` | metas de ahorro por moneda |
+| `/app/alertas` | alertas cuando una tasa llega a un valor |
 
 ## Sesión
 
